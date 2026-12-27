@@ -16,7 +16,7 @@
 
 这个仓库记录我在真实系统级开发（Rust、网络隧道、多端控制台、容器运维）中筛选出的**顺手工具**、**多模型协作工程方法论**，以及直接可复用的**设计契约、独立盲审与跨 Agent 同步模板**。
 
-核心理念很简单：**不迷信单一模型、不靠口头验收、不写 vibe-coding 模板 UI。**
+新项目可以直接[一键创建仓库](https://github.com/r1172464137/ai-engineering-template/generate)。官方起步模板 [ai-engineering-template](https://github.com/r1172464137/ai-engineering-template) 已配好设计契约、预检脚本、CI 和发布清单。已有项目可以[按需复制模板](#开箱即用模板)。
 
 ---
 
@@ -38,11 +38,19 @@ flowchart LR
 
 | 阶段 | 解决什么问题 | 关键动作 |
 | --- | --- | --- |
-| **1. 设计前置** | 避免写完代码才发现界面“AI 味重”或交互反人类 | 先找标杆项目拆解，再由强架构/审美模型写提示词、生图模型批量抽卡定调，最后固化进项目 `DESIGN.md` |
+| **1. 设计前置** | 让候选方案解决同一项真实任务 | 拆解标杆页面，跨模型视觉抽卡，人工选定构图和交互，写进 `DESIGN.md` 再实现 |
 | **2. 特长分工** | 避免单模型既当架构师又当码农又当画师导致全面平庸 | 总控模型负责方案、提示词、分诊与复核；执行模型负责批量编码、文档与视觉抽卡 |
 | **3. 确定性门禁** | 不让模型用“我觉得没问题”代替编译与测试 | 先跑 `preflight.py`、格式化、Lint、单测与构建，门禁失败不可靠评审抵消 |
 | **4. 独立盲审** | 消灭长对话里的同源确认偏误 | 新开**零上下文独立会话**，禁喂旧对话/旧清单/引导材料；按五项证据与置信度 `>= 80` 过滤误报，里程碑限两轮 |
 | **5. 真机闭环** | 纸面测试通过 ≠ 真实环境好用 | 在 `read-only` + `cap_drop: [ALL]` 容器与真实反代环境下上手实测，真实槽点立即沉淀为下版路线图 |
+
+---
+
+## 从分支到发布
+
+- **分支**　从最新 `main` 切功能或发布分支（如 `feat/vX.Y.Z`），禁止直接在 `main` 开发。按功能保留原子化的英文 Conventional Commits。全量门禁通过，完成零上下文全量盲审和增量验收两轮封板，才用 `git merge --no-ff` 合回 `main`。在合并提交上打标签、发 Release。
+- **目录**　多端项目把入口放进 `apps/{web,desktop,android,openwrt}`，其余按 `crates/`、`deploy/`、`docs/{design,archive}`、`proto/`、`tests/`、`tools/` 分工。用 `tools/preflight.py` 检查顶层目录白名单、旧目录回流、结构化 i18n 键与占位符、Markdown 链接与锚点。
+- **镜像**　GitHub Actions 从同一 Release 下载两个架构的归档，逐包校验 SHA-256，再用 Buildx 推送 `linux/amd64` 和 `linux/arm64` 到 GHCR。只给发布作业的内置 `GITHUB_TOKEN` 授予 `packages: write`，本地无需 `write:packages` PAT。见[发布流程](docs/methodology.md#从-release-发布多架构镜像)。
 
 ---
 
@@ -58,16 +66,21 @@ flowchart LR
 
 ### 2. UI / UX 设计哲学与反 AI 味参考
 
-> **关键认知边界**：**Web 控制台** 与 **原生桌面客户端** 的设计哲学不能混用。Web 端需要两层画布与温和层次，原生桌面端适合满屏细线切分；混用就会出现“桌面规范套网页显得干瘪”或“花哨网页套客户端显得山寨”。
+Web 控制台要同时避开两类问题。去掉霓虹、玻璃和装饰卡片后，还要打开开发者工具看按钮和表单的样式来源。**装了 Tailwind CSS v4，却仍由旧全局 `button`、`input`、`select` 规则覆盖组件**，会让主次操作、焦点和禁用状态都长得一样。
+
+用 `SidebarInset` 分开导航外框与主画布，组件用 shadcn/ui 的 `variant`、`size` 和 Tailwind 工具类。选择、弹窗、抽屉和页签采用 Radix 版 `Select`、`Dialog`、`Sheet`、`Tabs`。原生桌面遵循长桥规范，保留系统窗口和菜单习惯。两端分别按[设计契约](templates/DESIGN.md)验收。
+
+Windows 上用微软雅黑实测中文层级，避免 `550/650` 假粗体，统一用 `400/500/600`，浮层按需用 `shadow-xs` 或 `shadow-sm`。登录页居中突出组织名，图形验证码自托管、离线可用。仅在服务端要求 2FA 时进入第二步输入动态码。
 
 | 工具 / 参考 | 适用端 | 为什么顺手 / 怎么用 |
 | --- | --- | --- |
-| **[New API](https://github.com/QuantumNous/new-api)** | Web 控制台布局标杆 | React + Tailwind + Base UI 范式，标准的 `SidebarInset` 嵌入画布与高密度仪表盘/表格信息架构，极适合运维与网关后台参考 |
-| **[AxonHub](https://github.com/looplj/axonhub)** | Web 权限模型标杆 | React + Tailwind + shadcn/ui 范式，细粒度 **角色（Role）+ 权限点（Scope）+ 数据范围 + API Key Profile** 的 RBAC 设计非常成熟 |
-| **[Impeccable (`pbakaus/impeccable`)](https://github.com/pbakaus/impeccable)** | Web 反 AI 味 Skill | 专为 Web 端去 AI Slop 打造的开源设计 Skill，通过 `DESIGN.md` 与 `/critique`、`/distill`、`/polish` 约束审美，不靠固定模板糊弄 |
-| **[shadcn/ui](https://ui.shadcn.com/) / [Base UI](https://base-ui.com/)** | Web 组件原语底座 | 代码归属项目本身、无障碍与键盘行为开箱即用，搭配 Tailwind CSS 变量极易兼顾浅色与哑光深色主题 |
-| **长桥 NSH Design Guides (`nsh-design-guides`)** | 原生桌面 / 移动端 | 顶级原生应用设计准则（视觉克制、等宽数字 `tabular-nums`、上下文减冗余文案、数据密集表格规范）；**最适合指导桌面客户端**，Web 端取其克制原则即可 |
-| **`ui-ux-pro-max`** | 工程底线校验 | 审美阶段容易出模板味，但工程落地时适合用 `--density 8` 约束高密度间距、生成 Token 并做无障碍/响应式/对比度检查 |
+| **[New API](https://github.com/QuantumNous/new-api)** | Web 控制台布局 | 对照导航、仪表盘和表格的布局，确定哪些信息需要同时可见 |
+| **[AxonHub](https://github.com/looplj/axonhub)** | Web 权限模型 | 对照角色、权限点和数据范围，检查用户能否看懂一项授权会影响哪些资源 |
+| **[Tailscale Web](https://tailscale.com/docs/features/access-control/device-management/how-to/filter)** | Web 设备列表 | 对照真实检索任务，检查名称、状态和筛选条件能否帮用户迅速定位设备 |
+| **[Impeccable (`pbakaus/impeccable`)](https://github.com/pbakaus/impeccable)** | Web 反 AI 味 Skill | 对照 `DESIGN.md` 复查信息层级，找出抢占主操作的装饰、重复文案和无意义的色块 |
+| **[shadcn/ui](https://ui.shadcn.com/docs/components/radix/sidebar) / [Radix UI](https://www.radix-ui.com/primitives) / [Base UI](https://base-ui.com/)** | Web 组件与交互 | 本契约选 shadcn/ui 的 Radix 版本。对照 Base UI 理解原语的组合方式，同一控件只用一套行为实现 |
+| **长桥 Longbridge [`nsh-design-guides`](https://github.com/longbridge/nsh/tree/main/skills/nsh-design-guides)** | 原生桌面 | 检查标题栏、菜单、快捷键、可调面板与密集表格，避免把网页外框套进原生窗口 |
+| **[`ui-ux-pro-max`](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill)** | 仅作验收清单 | 核对键盘、焦点、响应式布局、对比度与长译文。视觉方向和主题由项目契约决定 |
 
 ### 3. 网络、构建与部署效率
 
@@ -81,7 +94,7 @@ flowchart LR
 
 ## 开箱即用模板
 
-直接把 `templates/` 下的文件复制到新项目，即可省去每次从零立规矩的成本：
+把 `AGENTS.md` 和 `DESIGN.md` 放到项目根目录，`REVIEW_GOVERNANCE.md` 放到 `docs/`。已有约定的项目逐条合并。
 
 | 文件 | 用途 | 补齐的短板 |
 | --- | --- | --- |
@@ -100,10 +113,10 @@ flowchart LR
 
 ```powershell
 # Windows (PowerShell) — 先预览同步计划
-.\scripts\sync-skills.ps1 -SourceDir "E:\SDK\CodexData\.codex\skills" -DryRun
+.\scripts\sync-skills.ps1 -SourceDir "$HOME\.codex\skills" -DryRun
 
 # 确认无误后执行同步
-.\scripts\sync-skills.ps1 -SourceDir "E:\SDK\CodexData\.codex\skills"
+.\scripts\sync-skills.ps1 -SourceDir "$HOME\.codex\skills"
 ```
 
 ```bash
