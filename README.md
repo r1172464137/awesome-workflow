@@ -2,55 +2,68 @@
 
 # Awesome Workflow
 
-**个人顺手工具清单 · 多模型 AI 工程编排方法论 · 反 AI 味设计模板**
+**个人顺手工具清单 · 多模型 AI 工程编排方法论 · 实战踩坑经验书与反 AI 味模板**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-0F766E.svg)](LICENSE)
 [![Workflow: Multi-Model](https://img.shields.io/badge/Workflow-Multi--Model%20Orchestration-18181B.svg)](docs/methodology.md)
+[![Playbook: Pitfalls](https://img.shields.io/badge/Playbook-Real--World%20Pitfalls-B45309.svg)](docs/pitfalls-playbook.md)
 [![Design: Anti-Slop](https://img.shields.io/badge/Design-Anti--Slop%20Web%20%26%20Native-0D9488.svg)](templates/DESIGN.md)
 
-[核心方法论](#核心方法论五阶段闭环) · [顺手工具清单](#顺手工具与标杆参考) · [开箱模板](#开箱即用模板) · [跨 Agent Skill 同步](#跨-agent-skill-统一同步)
+[核心方法论](#核心方法论五阶段闭环) · [实战踩坑手册](#实战踩坑与社区实践手册) · [顺手工具清单](#顺手工具与标杆参考) · [开箱模板](#开箱即用模板) · [跨 Agent Skill 同步](#跨-agent-skill-统一同步)
 
 </div>
 
 ---
 
-这个仓库记录我在真实系统级开发（Rust、网络隧道、多端控制台、容器运维）中筛选出的**顺手工具**、**多模型协作工程方法论**，以及直接可复用的**设计契约、独立盲审与跨 Agent 同步模板**。
+这个仓库记录我在真实系统级开发（Rust、网络隧道、多端控制台、Android/Windows 客户端、容器运维）中筛选出的**顺手工具**、**多模型协作工程方法论**、**真实踩坑经验书**，以及直接可复用的**设计契约、独立盲审与跨 Agent 同步模板**。
 
-新项目可以直接[一键创建仓库](https://github.com/r1172464137/ai-engineering-template/generate)。官方起步模板 [ai-engineering-template](https://github.com/r1172464137/ai-engineering-template) 已配好设计契约、预检脚本、CI 和发布清单。已有项目可以[按需复制模板](#开箱即用模板)。
+新项目可以直接[一键创建仓库](https://github.com/r1172464137/ai-engineering-template/generate)。官方起步模板 [ai-engineering-template](https://github.com/r1172464137/ai-engineering-template) 已配好设计契约、路线图骨架、预检脚本、CI 和发布清单。已有项目可以[按需复制模板](#开箱即用模板)。
 
 ---
 
 ## 核心方法论：五阶段闭环
 
-针对 AI 编程最常见的三大通病（**上下文漂移、自我盲审失灵、写完才发现交互反人类**），将研发流程收敛为固定五阶段闭环（详见 [docs/methodology.md](docs/methodology.md)）：
+针对 AI 编程最常见的四大通病（**上下文漂移、自我盲审失灵、写完才发现交互反人类、高频反复手测耗干维护者**），将研发流程收敛为固定五阶段闭环与 L1/L2/L3 分级验收（详见 [docs/methodology.md](docs/methodology.md)）：
 
 ```mermaid
 flowchart LR
-    S1["1. 定界与设计前置<br/>标杆拆解 · 抽卡定调 · DESIGN.md"]
+    S1["1. 定界与设计前置<br/>单主题里程碑 · 抽卡定调 · DESIGN.md"]
     S2["2. 多模型特长分工<br/>总控拆单 · 专精执行"]
-    S3["3. 活规范与确定性门禁<br/>Spec-as-Code · Preflight · CI"]
+    S3["3. 活规范与 L1/L2 门禁<br/>Spec-as-Code · Preflight · 仿真冒烟"]
     S4["4. 零上下文独立盲审<br/>P0/P1/P2 · 置信度 ≥ 80 · 限两轮"]
-    S5["5. 真机生产态验收<br/>只读容器 · 真反代 · 槽点回流"]
+    S5["5. 每版本一次 L3 验收<br/>只读容器 · 真反代 · 槽点自动分诊"]
 
     S1 --> S2 --> S3 --> S4 --> S5
-    S5 -.->|"迭代需求回流 Roadmap"| S1
+    S5 -.->|"槽点回流 Roadmap 自动排期"| S1
 ```
 
 | 阶段 | 解决什么问题 | 关键动作 |
 | --- | --- | --- |
-| **1. 设计前置** | 让候选方案解决同一项真实任务 | 拆解标杆页面，跨模型视觉抽卡，人工选定构图和交互，写进 `DESIGN.md` 再实现 |
-| **2. 特长分工** | 避免单模型既当架构师又当码农又当画师导致全面平庸 | 总控模型负责方案、提示词、分诊与复核；执行模型负责批量编码、文档与视觉抽卡 |
-| **3. 确定性门禁** | 不让模型用“我觉得没问题”代替编译与测试 | 先跑 `preflight.py`、格式化、Lint、单测与构建，门禁失败不可靠评审抵消 |
+| **1. 定界与设计前置** | 避免巨无霸版本失控，让界面先解决真实任务 | 按 `alpha → beta → rc → stable` 规划单主题里程碑；拆解标杆页面、跨模型视觉抽卡，写进 `DESIGN.md` 再编码 |
+| **2. 特长分工** | 避免单模型既当架构师又当码农又当画师导致全面平庸 | 总控负责方案、自动版本分诊、提示词与复核；执行者负责原子化编码与测试 |
+| **3. L1/L2 确定性门禁** | 不靠口头判断代替测试，不在开发期频繁打扰人手测 | 每个功能提交跑 `preflight.py`、Lint、单测与仿真/容器冒烟，门禁失败不进评审 |
 | **4. 独立盲审** | 消灭长对话里的同源确认偏误 | 新开**零上下文独立会话**，禁喂旧对话/旧清单/引导材料；按五项证据与置信度 `>= 80` 过滤误报，里程碑限两轮 |
-| **5. 真机闭环** | 纸面测试通过 ≠ 真实环境好用 | 在 `read-only` + `cap_drop: [ALL]` 容器与真实反代环境下上手实测，真实槽点立即沉淀为下版路线图 |
+| **5. 一次性 L3 闭环** | 纸面测试通过 ≠ 真实环境好用 | 每个版本合流后按清单做 **1 次**真机验收（轻量只读容器、真实反代/NAT、各端安装上手），槽点交由 AI 自动分诊进后续里程碑 |
+
+---
+
+## 实战踩坑与社区实践手册
+
+完整经验书见 **[docs/pitfalls-playbook.md](docs/pitfalls-playbook.md)**，收录真实交付中付过学费的 19 条高价值避坑法则，覆盖五大领域：
+
+- **版本节奏与治理**：`alpha → beta → rc → stable` 四阶段轨道、单主题小版本与 AI 自动分诊、L1/L2/L3 测试金字塔、开源组织尽早落定。
+- **Web 与上手体验**：`HttpOnly + SameSite=Strict` 会话持久化（告别 F5 退登录）、Modal/Sheet 点空白关闭、全端一致两步 2FA、零信任默认拒绝与 3 分钟上手的平衡。
+- **网络、NAT 与容器**：禁止用入站源 IP 替代密码学认证（防 `MASQUERADE`/分流/CGNAT 误杀）、`PREROUTING` vs `OUTPUT` Hairpin NAT、管理面与设备面端口解耦、静态 musl + `alpine` 轻量只读镜像。
+- **跨端客户端交付**：单地址自动发现与扫码入网、自然语言诊断透出、Android `VpnService` 显式 `ACTION_DISCONNECT` 与正式签名、Windows 一键安装程序（无黑框、合规内置驱动）。
+- **打包合规与 CI**：二进制发行包瘦身（只留运行文件与许可）、`GITHUB_TOKEN` Release 级联与多架构 GHCR 校验发布、锁文件与外部依赖迁组织排查。
 
 ---
 
 ## 从分支到发布
 
-- **分支**　从最新 `main` 切功能或发布分支（如 `feat/vX.Y.Z`），禁止直接在 `main` 开发。按功能保留原子化的英文 Conventional Commits。全量门禁通过，完成零上下文全量盲审和增量验收两轮封板，才用 `git merge --no-ff` 合回 `main`。在合并提交上打标签、发 Release。
-- **目录**　多端项目把入口放进 `apps/{web,desktop,android,openwrt}`，其余按 `crates/`、`deploy/`、`docs/{design,archive}`、`proto/`、`tests/`、`tools/` 分工。用 `tools/preflight.py` 检查顶层目录白名单、旧目录回流、结构化 i18n 键与占位符、Markdown 链接与锚点。
-- **镜像**　GitHub Actions 从同一 Release 下载两个架构的归档，逐包校验 SHA-256，再用 Buildx 推送 `linux/amd64` 和 `linux/arm64` 到 GHCR。只给发布作业的内置 `GITHUB_TOKEN` 授予 `packages: write`，本地无需 `write:packages` PAT。见[发布流程](docs/methodology.md#从-release-发布多架构镜像)。
+- **版本与分支**：遵循 `alpha → beta → rc → stable` 轨道。从最新 `main` 切功能或发布分支（如 `feat/vX.Y.Z`），禁止直接在 `main` 开发。按功能保留原子化的英文 Conventional Commits。全量门禁通过，完成零上下文全量盲审和增量验收两轮封板，才用 `git merge --no-ff` 合回 `main`。在合并提交上打标签、发 Release。
+- **目录**：多端项目把入口放进 `apps/{web,desktop,android,openwrt}`，其余按 `crates/`、`deploy/`、`docs/{design,archive}`、`proto/`、`tests/`、`tools/` 分工。用 `tools/preflight.py` 检查顶层目录白名单、旧目录回流、结构化 i18n 键与占位符、Markdown 链接与锚点。
+- **镜像**：优先使用静态 musl + `alpine`（或 `scratch`）基底。GitHub Actions 从同一 Release 下载两个架构的归档，逐包校验 SHA-256，再用 Buildx 推送 `linux/amd64` 和 `linux/arm64` 到 GHCR。只给发布作业的内置 `GITHUB_TOKEN` 授予 `packages: write`，本地无需 `write:packages` PAT。见[发布流程](docs/methodology.md#从-release-发布多架构镜像)。
 
 ---
 
@@ -68,9 +81,9 @@ flowchart LR
 
 Web 控制台要同时避开两类问题。去掉霓虹、玻璃和装饰卡片后，还要打开开发者工具看按钮和表单的样式来源。**装了 Tailwind CSS v4，却仍由旧全局 `button`、`input`、`select` 规则覆盖组件**，会让主次操作、焦点和禁用状态都长得一样。
 
-用 `SidebarInset` 分开导航外框与主画布，组件用 shadcn/ui 的 `variant`、`size` 和 Tailwind 工具类。选择、弹窗、抽屉和页签采用 Radix 版 `Select`、`Dialog`、`Sheet`、`Tabs`。原生桌面遵循长桥规范，保留系统窗口和菜单习惯。两端分别按[设计契约](templates/DESIGN.md)验收。
+用 `SidebarInset` 分开导航外框与主画布，组件用 shadcn/ui 的 `variant`、`size` 和 Tailwind 工具类。选择、弹窗、抽屉和页签采用 Radix 版 `Select`、`Dialog`、`Sheet`、`Tabs`（弹层均支持点空白遮罩与 `Esc` 关闭）。原生桌面遵循长桥规范，保留系统窗口和菜单习惯。两端分别按[设计契约](templates/DESIGN.md)验收。
 
-Windows 上用微软雅黑实测中文层级，避免 `550/650` 假粗体，统一用 `400/500/600`，浮层按需用 `shadow-xs` 或 `shadow-sm`。登录页居中突出组织名，图形验证码自托管、离线可用。仅在服务端要求 2FA 时进入第二步输入动态码。
+Windows 上用微软雅黑实测中文层级，避免 `550/650` 假粗体，统一用 `400/500/600`，浮层按需用 `shadow-xs` 或 `shadow-sm`。登录页居中突出组织名，图形验证码自托管、离线可用。仅在服务端要求 2FA 时进入第二步输入动态码，会话采用 `HttpOnly` Cookie 持久化。
 
 | 工具 / 参考 | 适用端 | 为什么顺手 / 怎么用 |
 | --- | --- | --- |
@@ -98,10 +111,11 @@ Windows 上用微软雅黑实测中文层级，避免 `550/650` 假粗体，统�
 
 | 文件 | 用途 | 补齐的短板 |
 | --- | --- | --- |
+| [docs/pitfalls-playbook.md](docs/pitfalls-playbook.md) | 真实工程踩坑与社区实践经验书（19 条三段式避坑指南） | 防止跨项目重复交同一笔学费 |
+| [docs/methodology.md](docs/methodology.md) | 完整五阶段方法论、版本轨道、测试金字塔与多模型路由 | 把个人在线纠偏经验沉淀为可复制流程 |
 | [templates/DESIGN.md](templates/DESIGN.md) | 项目前端设计契约模板（Web `SidebarInset` + 原生桌面分流 + Anti-Slop 红线） | 把交互与视觉定型前置到写代码之前 |
 | [templates/REVIEW_GOVERNANCE.md](templates/REVIEW_GOVERNANCE.md) | 零上下文独立盲审、P0/P1/P2 分级与置信度 `>= 80` 锁单规范 | 杜绝自我审查幻觉与无限返工内耗 |
-| [templates/AGENTS.md](templates/AGENTS.md) | 精简、无废话的仓库级 AI 协作总则 | 统一不同 Agent 进入仓库后的行为边界 |
-| [docs/methodology.md](docs/methodology.md) | 完整五阶段方法论、多模型路由表与提示词抽卡实操 | 把个人在线纠偏经验沉淀为可复制流程 |
+| [templates/AGENTS.md](templates/AGENTS.md) | 精简、无废话的仓库级 AI 协作总则（含版本自动分诊与 L1/L2/L3 节奏） | 统一不同 Agent 进入仓库后的行为边界 |
 
 ---
 
@@ -132,7 +146,7 @@ bash scripts/sync-skills.sh --source "$HOME/.codex/skills"
 ## 持续维护原则
 
 - **只收真正在生产/实战中顺手的东西**，不堆没用过的列表链接。
-- 每踩一次坑（如设计错位、反代兼容、权限过粗、评审误报），把对应解法沉淀成模板里的一条可执行规则。
+- 每踩一次坑（如设计错位、NAT 握手误杀、反代兼容、移动端生命周期、权限过粗、评审误报），把对应解法沉淀成经验书与模板里的一条可执行规则。
 
 ## License
 
