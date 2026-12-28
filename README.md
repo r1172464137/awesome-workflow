@@ -28,7 +28,7 @@
 ```mermaid
 flowchart LR
     S1["1. 定界与设计前置<br/>单主题里程碑 · 抽卡定调 · DESIGN.md"]
-    S2["2. 多模型特长分工<br/>总控拆单 · 专精执行"]
+    S2["2. 多模型 DAG 并行<br/>Wave 0 契约 · Worktree 并发"]
     S3["3. 活规范与 L1/L2 门禁<br/>Spec-as-Code · Preflight · 仿真冒烟"]
     S4["4. 零上下文独立盲审<br/>P0/P1/P2 · 置信度 ≥ 80 · 限两轮"]
     S5["5. 每版本一次 L3 验收<br/>只读容器 · 真反代 · 槽点自动分诊"]
@@ -40,18 +40,18 @@ flowchart LR
 | 阶段 | 解决什么问题 | 关键动作 |
 | --- | --- | --- |
 | **1. 定界与设计前置** | 避免巨无霸版本失控，让界面先解决真实任务 | 按 `alpha → beta → rc → stable` 规划单主题里程碑；拆解标杆页面、跨模型视觉抽卡，写进 `DESIGN.md` 再编码 |
-| **2. 特长分工** | 避免单模型既当架构师又当码农又当画师导致全面平庸 | 总控负责方案、自动版本分诊、提示词与复核；执行者负责原子化编码与测试 |
+| **2. 特长分工与并行** | 避免单模型全面平庸与单路串行拖慢吞吐 | 总控先在 Wave 0 锁契约与白名单；Wave 1 开 2–4 路独立 `worktree` 并行编码，Wave 2 总控审 Diff 原子合流 |
 | **3. L1/L2 确定性门禁** | 不靠口头判断代替测试，不在开发期频繁打扰人手测 | 每个功能提交跑 `preflight.py`、Lint、单测与仿真/容器冒烟，门禁失败不进评审 |
-| **4. 独立盲审** | 消灭长对话里的同源确认偏误 | 新开**零上下文独立会话**，禁喂旧对话/旧清单/引导材料；按五项证据与置信度 `>= 80` 过滤误报，里程碑限两轮 |
+| **4. 独立盲审** | 消灭长对话里的同源确认偏误 | 新开**零上下文独立会话**（大版本支持按领域 2 路并审），禁喂旧对话/旧清单/引导材料；按五项证据与置信度 `>= 80` 过滤误报，里程碑限两轮 |
 | **5. 一次性 L3 闭环** | 纸面测试通过 ≠ 真实环境好用 | 每个版本合流后按清单做 **1 次**真机验收（轻量只读容器、真实反代/NAT、各端安装上手），槽点交由 AI 自动分诊进后续里程碑 |
 
 ---
 
 ## 实战踩坑与社区实践手册
 
-完整经验书见 **[docs/pitfalls-playbook.md](docs/pitfalls-playbook.md)**，收录真实交付中付过学费的 19 条高价值避坑法则，覆盖五大领域：
+完整经验书见 **[docs/pitfalls-playbook.md](docs/pitfalls-playbook.md)**，收录真实交付中付过学费的 20 条高价值避坑法则，覆盖五大领域：
 
-- **版本节奏与治理**：`alpha → beta → rc → stable` 四阶段轨道、单主题小版本与 AI 自动分诊、L1/L2/L3 测试金字塔、开源组织尽早落定。
+- **版本节奏、治理与并行**：`alpha → beta → rc → stable` 四阶段轨道、单主题小版本与 AI 自动分诊、L1/L2/L3 测试金字塔、开源组织尽早落定、Wave 0/1/2 Worktree 并行防踩踏。
 - **Web 与上手体验**：`HttpOnly + SameSite=Strict` 会话持久化（告别 F5 退登录）、Modal/Sheet 点空白关闭、全端一致两步 2FA、零信任默认拒绝与 3 分钟上手的平衡。
 - **网络、NAT 与容器**：禁止用入站源 IP 替代密码学认证（防 `MASQUERADE`/分流/CGNAT 误杀）、`PREROUTING` vs `OUTPUT` Hairpin NAT、管理面与设备面端口解耦、静态 musl + `alpine` 轻量只读镜像。
 - **跨端客户端交付**：单地址自动发现与扫码入网、自然语言诊断透出、Android `VpnService` 显式 `ACTION_DISCONNECT` 与正式签名、Windows 一键安装程序（无黑框、合规内置驱动）。
@@ -111,7 +111,7 @@ Windows 上用微软雅黑实测中文层级，避免 `550/650` 假粗体，统�
 
 | 文件 | 用途 | 补齐的短板 |
 | --- | --- | --- |
-| [docs/pitfalls-playbook.md](docs/pitfalls-playbook.md) | 真实工程踩坑与社区实践经验书（19 条三段式避坑指南） | 防止跨项目重复交同一笔学费 |
+| [docs/pitfalls-playbook.md](docs/pitfalls-playbook.md) | 真实工程踩坑与社区实践经验书（20 条三段式避坑指南） | 防止跨项目重复交同一笔学费 |
 | [docs/methodology.md](docs/methodology.md) | 完整五阶段方法论、版本轨道、测试金字塔与多模型路由 | 把个人在线纠偏经验沉淀为可复制流程 |
 | [templates/DESIGN.md](templates/DESIGN.md) | 项目前端设计契约模板（Web `SidebarInset` + 原生桌面分流 + Anti-Slop 红线） | 把交互与视觉定型前置到写代码之前 |
 | [templates/REVIEW_GOVERNANCE.md](templates/REVIEW_GOVERNANCE.md) | 零上下文独立盲审、P0/P1/P2 分级与置信度 `>= 80` 锁单规范 | 杜绝自我审查幻觉与无限返工内耗 |

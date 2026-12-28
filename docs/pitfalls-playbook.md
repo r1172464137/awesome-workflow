@@ -36,6 +36,14 @@
   - CI 工作流统一用 `${GITHUB_REPOSITORY}` / `${GITHUB_REPOSITORY_OWNER}` 动态推导地址与 GHCR 镜像名，杜绝硬编码用户名；
   - 迁组织后注意 4 处易漏点：锁文件（`Cargo.lock`）、CI 离线替换源脚本（`.cargo/config.toml`）、许可收集脚本的检出目录通配符，以及 GitHub Packages 链接路径变化（`/users/<user>/packages/...` → `/orgs/<org>/packages/container/package/<pkg>`）。
 
+### 1.4 多 Agent 盲目并行引发文件踩踏与合并地狱
+- **踩坑现象**：为了提速，同时在同一个工作目录开 3–4 个编码 Agent，结果出现 `.git/index.lock` 锁死、构建目录互踩、后完成者覆盖先完成者改动，或者每个分支都改了 `Cargo.lock` / `schema.sql` / 共享 i18n 词典导致合流冲突比写代码还久。
+- **根因**：没有工作区物理隔离，也没有在并行前锁定共享接口与热点文件所有权。
+- **社区标准解法**：采用 **Wave 0 契约先行 → Wave 1 Worktree 隔离并行 → Wave 2 总控合流**：
+  - Wave 0 由总控先提交共享契约（表结构、协议/DTO、文件白名单与 i18n 键前缀分区）；
+  - Wave 1 仅对横向解耦模块或同契约多端任务并发 2–4 个独立 `git worktree` Worker，禁止并行 Worker 碰锁文件、版本清单和内嵌编译产物；强前后依赖链保持单路串行；
+  - 大版本（> 1500 行或跨后端与多端）在盲审阶段同步采用「后端安全 ∥ 前端跨端」2 路零上下文分域并审，把审查耗时一并压半。
+
 ---
 
 ## 2. Web 控制台、认证与首次上手体验
