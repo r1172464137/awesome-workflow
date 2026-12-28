@@ -2,13 +2,19 @@
 
 我平时写 Rust、网络服务、Web 后台以及 Windows/Android 客户端攒下来的一套开发笔记、模板和脚本。
 
-东西都是实际项目里跑出来的，不堆没用过的链接。新项目可以直接用配套模板仓库 [ai-engineering-template](https://github.com/r1172464137/ai-engineering-template)（点 [Use this template](https://github.com/r1172464137/ai-engineering-template/generate)），已有项目直接按需拷文件。
+## 两份 AGENTS.md 怎么用
+
+| 文件 | 放在哪里 | 负责什么 |
+| --- | --- | --- |
+| [全局规则](templates/global/AGENTS.md) | Codex 的 `$CODEX_HOME/AGENTS.md`，未设置时用 `~/.codex/AGENTS.md` | 我怎么做决定、怎么协作、写代码和验收 |
+| [项目规则](templates/AGENTS.md) | 仓库根目录的 `AGENTS.md` | 这个项目的契约、分工、命令、门禁和发布权限 |
+
+全局规则装一次。项目规则按仓库裁剪，已有同名文件时合并需要的段落，保留项目原有约束。团队成员没有安装个人偏好，也能单独使用项目规则。需要配套预检和 CI 时，可从 [ai-engineering-template](https://github.com/r1172464137/ai-engineering-template) 直接[创建新仓库](https://github.com/r1172464137/ai-engineering-template/generate)。
 
 ## 仓库里有什么
 
-- [docs/methodology.md](docs/methodology.md) — 我现在用的多模型协作流程：版本按 `alpha → beta → rc → stable` 走，先定接口契约，再用独立 `git worktree` 并发写解耦模块（配 `sccache` 防重编），日常靠 L1/L2 自动化测试兜底，每个里程碑合流后做零上下文盲审和一次真机验收。
+- [docs/methodology.md](docs/methodology.md) — 我现在用的单模型和多模型协作流程：版本按 `alpha → beta → rc → stable` 走，先定接口契约，再用独立 `git worktree` 并发写解耦模块（配 `sccache` 防重编），日常靠 L1/L2 自动化测试兜底，每个里程碑合流后做零上下文盲审和一次真机验收。
 - [docs/pitfalls-playbook.md](docs/pitfalls-playbook.md) — 22 条实际踩过的坑和改法，涵盖版本节奏、多 worktree 并发、Web 会话与弹窗、NAT/反代握手、静态 musl 容器、Android `VpnService` 断开、Windows 安装包和 GitHub Actions 发布。
-- [templates/AGENTS.md](templates/AGENTS.md) — 放到项目根目录的 Agent 协作规则。
 - [templates/DESIGN.md](templates/DESIGN.md) — Web 后台（Tailwind v4 + shadcn/ui + Radix）和原生桌面的界面约束。
 - [templates/REVIEW_GOVERNANCE.md](templates/REVIEW_GOVERNANCE.md) — 独立盲审标准：P0/P1/P2 分级、五项证据、置信度 `>= 80` 过滤、每版本限两轮。
 - [scripts/sync-skills.ps1](scripts/sync-skills.ps1) / [scripts/sync-skills.sh](scripts/sync-skills.sh) — 多 Agent 的 Skill 同步脚本。
