@@ -49,13 +49,13 @@ flowchart LR
 
 ## 实战踩坑与社区实践手册
 
-完整经验书见 **[docs/pitfalls-playbook.md](docs/pitfalls-playbook.md)**，收录真实交付中付过学费的 20 条高价值避坑法则，覆盖五大领域：
+完整经验书见 **[docs/pitfalls-playbook.md](docs/pitfalls-playbook.md)**，收录真实交付中付过学费的 22 条高价值避坑法则，覆盖五大领域：
 
-- **版本节奏、治理与并行**：`alpha → beta → rc → stable` 四阶段轨道、单主题小版本与 AI 自动分诊、L1/L2/L3 测试金字塔、开源组织尽早落定、Wave 0/1/2 Worktree 并行防踩踏。
+- **版本节奏、治理与并行**：`alpha → beta → rc → stable` 四阶段轨道、单主题小版本与 AI 自动分诊、L1/L2/L3 测试金字塔、开源组织尽早落定、Wave 0/1/2 Worktree 并行防踩踏与 `sccache` 编译缓存防重编风暴。
 - **Web 与上手体验**：`HttpOnly + SameSite=Strict` 会话持久化（告别 F5 退登录）、Modal/Sheet 点空白关闭、全端一致两步 2FA、零信任默认拒绝与 3 分钟上手的平衡。
 - **网络、NAT 与容器**：禁止用入站源 IP 替代密码学认证（防 `MASQUERADE`/分流/CGNAT 误杀）、`PREROUTING` vs `OUTPUT` Hairpin NAT、管理面与设备面端口解耦、静态 musl + `alpine` 轻量只读镜像。
 - **跨端客户端交付**：单地址自动发现与扫码入网、自然语言诊断透出、Android `VpnService` 显式 `ACTION_DISCONNECT` 与正式签名、Windows 一键安装程序（无黑框、合规内置驱动）。
-- **打包合规与 CI**：二进制发行包瘦身（只留运行文件与许可）、`GITHUB_TOKEN` Release 级联与多架构 GHCR 校验发布、锁文件与外部依赖迁组织排查。
+- **打包合规与 CI**：二进制发行包瘦身（只留运行文件与许可）、`GITHUB_TOKEN` Release 级联与多架构 GHCR 校验发布、公共仓库自动断链与防泄露 CI 护栏、锁文件与外部依赖迁组织排查。
 
 ---
 
@@ -111,7 +111,7 @@ Windows 上用微软雅黑实测中文层级，避免 `550/650` 假粗体，统�
 
 | 文件 | 用途 | 补齐的短板 |
 | --- | --- | --- |
-| [docs/pitfalls-playbook.md](docs/pitfalls-playbook.md) | 真实工程踩坑与社区实践经验书（20 条三段式避坑指南） | 防止跨项目重复交同一笔学费 |
+| [docs/pitfalls-playbook.md](docs/pitfalls-playbook.md) | 真实工程踩坑与社区实践经验书（22 条三段式避坑指南） | 防止跨项目重复交同一笔学费 |
 | [docs/methodology.md](docs/methodology.md) | 完整五阶段方法论、版本轨道、测试金字塔与多模型路由 | 把个人在线纠偏经验沉淀为可复制流程 |
 | [templates/DESIGN.md](templates/DESIGN.md) | 项目前端设计契约模板（Web `SidebarInset` + 原生桌面分流 + Anti-Slop 红线） | 把交互与视觉定型前置到写代码之前 |
 | [templates/REVIEW_GOVERNANCE.md](templates/REVIEW_GOVERNANCE.md) | 零上下文独立盲审、P0/P1/P2 分级与置信度 `>= 80` 锁单规范 | 杜绝自我审查幻觉与无限返工内耗 |
