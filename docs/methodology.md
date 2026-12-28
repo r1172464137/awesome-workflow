@@ -35,7 +35,7 @@
 - **先看信息层级。** 参考 New API 的导航与表格、AxonHub 的角色权限、Tailscale Web 的设备筛选。用 `pbakaus/impeccable` 检视主操作是否突出，去掉装饰光晕、彩虹徽章、嵌套卡片和重复标题。图表要能读出时段、单位与真实数值。
 - **再看样式来源与交互细节。** Web 用 Tailwind CSS v4 和 shadcn/ui 的 `variant`、`size` 管控状态。`Sidebar variant="inset"` 与 `SidebarInset` 分出导航外框和内容画布。用 Radix UI 的 `Select`、`Dialog`、`Tabs` 及基于 `Dialog` 的 shadcn/ui `Sheet`。Base UI 可供对照。只安装 Tailwind、保留全局 `button`、`input`、`select` 外观覆盖或给裸标签套空壳组件，都不能通过验收。所有弹层（Modal / Sheet）必须同时支持点击空白遮罩关闭与 `Esc` 返回触发控件（未保存表单防误触）。
 - **用中文走一遍登录与持久化。** 在 Windows 上用微软雅黑实测正文、标签和标题，统一采用 `400/500/600` 避开 `550/650` 假粗体，辅以留白、细边和 `shadow-xs` 或 `shadow-sm`。居中突出标识和组织名，缩小“登录”标题。断开外网，确认自托管图形验证码仍能刷新和校验。提交账号和密码后，只有服务端返回 2FA 挑战才显示动态码输入框（Web / 桌面 / 移动端保持一致）。会话通过 `HttpOnly + SameSite=Strict` Cookie 持久化，避免刷新掉登录。
-- **桌面与移动端按平台习惯交付。** 桌面遵循长桥 Longbridge `nsh-design-guides`，保留系统标题栏、快捷键、菜单和可调分栏，避免移植 Web 外框，最终交付一键安装程序而非黑框脚本。客户端默认“单地址自动发现 / 扫码入网”，故障直出自然语言诊断。`ui-ux-pro-max` 仅用作对比度、焦点、缩放和长译文的验收清单。详见[标杆与工具入口](../README.md#顺手工具与标杆参考)。
+- **桌面与移动端按平台习惯交付。** 桌面遵循长桥 Longbridge `nsh-design-guides`，保留系统标题栏、快捷键、菜单和可调分栏，避免移植 Web 外框，最终交付一键安装程序而非黑框脚本。客户端默认“单地址自动发现 / 扫码入网”，故障直出自然语言诊断。`ui-ux-pro-max` 仅用作对比度、焦点、缩放和长译文的验收清单。详见[工具与参考](../README.md#工具与参考)。
 
 ---
 
